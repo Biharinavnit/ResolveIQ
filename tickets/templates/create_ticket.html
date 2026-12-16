@@ -15,7 +15,7 @@
     <div class="app-card">
       <div class="mb-4">
         <h1 class="page-title" style="font-size: 1.55rem;">Create a New Ticket</h1>
-        <p class="page-subtitle">Describe the issue clearly so our team can resolve it quickly.</p>
+        <p class="page-subtitle">Describe the issue and choose a priority level so our team can triage it quickly.</p>
       </div>
 
       <form method="post" class="styled-form">
@@ -26,6 +26,14 @@
           {{ form.title }}
           {% if form.title.errors %}
             {{ form.title.errors }}
+          {% endif %}
+        </div>
+
+        <div class="form-field">
+          {{ form.priority.label_tag }}
+          {{ form.priority }}
+          {% if form.priority.errors %}
+            {{ form.priority.errors }}
           {% endif %}
         </div>
 

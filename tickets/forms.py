@@ -6,7 +6,7 @@ from django.contrib.auth.models import User
 class TicketForm(forms.ModelForm):
     class Meta:
         model = Ticket
-        fields = ['title', 'ticket_content']
+        fields = ['title', 'priority', 'ticket_content']
 
 class TicketReplyForm(forms.ModelForm):
     class Meta:

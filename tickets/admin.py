@@ -8,7 +8,9 @@ class TicketReplyInline(admin.StackedInline):
     extra = 0
 
 class TicketAdmin(admin.ModelAdmin):
-    list_display = ('title', 'assignee', 'created_by', 'status', 'publication_date', 'update_date')
+    list_display = ('title', 'priority', 'status', 'assignee', 'created_by', 'publication_date', 'update_date')
+    list_filter = ('status', 'priority')
+    search_fields = ('title', 'ticket_content')
     inlines = [TicketReplyInline]
     readonly_fields = ['created_by', 'publication_date', 'update_date']
 

@@ -15,7 +15,19 @@
     <div>
       <div class="app-card mb-4">
         <div class="d-flex flex-wrap align-items-center justify-content-between mb-2" style="gap: 0.75rem;">
-          <span class="ticket-id-pill" style="margin-right: 0;">Ticket #{{ ticket.id }}</span>
+          <div class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+            <span class="ticket-id-pill" style="margin-right: 0;">Ticket #{{ ticket.id }}</span>
+            {% if ticket.priority == 'Urgent' %}
+              <span class="priority-badge priority-urgent">Urgent</span>
+            {% elif ticket.priority == 'High' %}
+              <span class="priority-badge priority-high">High</span>
+            {% elif ticket.priority == 'Low' %}
+              <span class="priority-badge priority-low">Low</span>
+            {% else %}
+              <span class="priority-badge priority-medium">{{ ticket.priority }}</span>
+            {% endif %}
+          </div>
+
           {% if ticket.status == 'Done' or ticket.status == 'done' %}
             <span class="status-badge status-done"><span class="status-dot"></span>{{ ticket.status }}</span>
           {% elif ticket.status == 'In progress' or ticket.status == 'in_progress' %}
@@ -76,6 +88,19 @@
         <div class="ticket-meta-item">
           <span class="meta-label">Status</span>
           <span class="meta-value">{{ ticket.status }}</span>
+        </div>
+        <div class="ticket-meta-item">
+          <span class="meta-label">Priority</span>
+          <span class="meta-value">
+            <form method="POST" action="{% url 'ticketsapp:ticketView' ticket_id=ticket.id %}" class="inline-priority-form">
+              {% csrf_token %}
+              <select name="priority" aria-label="Change priority" onchange="this.form.submit()">
+                {% for choice in priority_choices %}
+                  <option value="{{ choice }}" {% if ticket.priority == choice %}selected{% endif %}>{{ choice }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          </span>
         </div>
         <div class="ticket-meta-item">
           <span class="meta-label">Assignee</span>

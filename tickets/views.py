@@ -6,7 +6,8 @@ from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.decorators import login_required
 
-from .models import Ticket
+from .models import Ticket, TicketPriority, TicketStatus
+from .queries import build_ticket_analytics, filter_tickets, get_user_tickets
 from .forms import (
     TicketForm,
     SignUpForm,
@@ -26,11 +27,31 @@ def home(request):
 
 @login_required
 def index(request):
-    user = request.user
+    query = request.GET.get('q', '').strip()
+    status_filter = request.GET.get('status', 'all').strip() or 'all'
+    priority_filter = request.GET.get('priority', 'all').strip() or 'all'
 
-    tickets = Ticket.objects.filter(created_by=user)
+    all_tickets = get_user_tickets(request.user)
+    analytics = build_ticket_analytics(all_tickets)
+    tickets = filter_tickets(
+        all_tickets,
+        query=query,
+        status=status_filter,
+        priority=priority_filter,
+    )
 
-    context = {'tickets': tickets}
+    context = {
+        'tickets': tickets,
+        'analytics': analytics,
+        'query': query,
+        'status_filter': status_filter,
+        'priority_filter': priority_filter,
+        'status_choices': TicketStatus.values,
+        'priority_choices': TicketPriority.values,
+        'has_active_filters': bool(
+            query or status_filter.lower() != 'all' or priority_filter.lower() != 'all'
+        ),
+    }
     return render(request, 'index.html', context)
 
 
@@ -40,6 +61,13 @@ def ticketView(request, ticket_id):
     replies = ticket.get_replies()
 
     if request.method == 'POST':
+        if 'priority' in request.POST and (ticket.created_by == request.user or request.user.is_staff):
+            new_priority = request.POST.get('priority', '').strip()
+            if new_priority in TicketPriority.values:
+                ticket.priority = new_priority
+                ticket.save()
+            return redirect('ticketsapp:ticketView', ticket_id=ticket_id)
+
         form = TicketReplyForm(request.POST)
         if form.is_valid():
             reply = form.save(commit=False)
@@ -50,7 +78,16 @@ def ticketView(request, ticket_id):
             return redirect('ticketsapp:ticketView', ticket_id=ticket_id)
     else:
         form = TicketReplyForm()
-    return render(request, 'ticketView.html', {'ticket':ticket, 'form':form, 'replies': replies})
+    return render(
+        request,
+        'ticketView.html',
+        {
+            'ticket': ticket,
+            'form': form,
+            'replies': replies,
+            'priority_choices': TicketPriority.values,
+        },
+    )
 
 
 

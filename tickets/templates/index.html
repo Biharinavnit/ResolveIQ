@@ -6,7 +6,7 @@
   <div class="page-header">
     <div>
       <h1 class="page-title">My Tickets</h1>
-      <p class="page-subtitle">Track status, assignees, and updates across your submitted requests.</p>
+      <p class="page-subtitle">Track priority, status, analytics, and updates across your support requests.</p>
     </div>
     <a href="{% url 'ticketsapp:create_ticket' %}" class="btn-brand">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -16,8 +16,66 @@
     </a>
   </div>
 
-  {% if tickets %}
-    <div class="toolbar-row">
+  {% if analytics.total > 0 %}
+    <section class="analytics-grid" aria-label="Ticket analytics summary">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Tickets</div>
+        <div class="kpi-value">{{ analytics.total }}</div>
+        <div class="kpi-sub">{{ analytics.resolution_rate }}% resolution rate</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">To Do</div>
+        <div class="kpi-value" style="color: var(--status-todo-text);">{{ analytics.by_status.todo }}</div>
+        <div class="kpi-sub">Awaiting pickup</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">In Progress</div>
+        <div class="kpi-value" style="color: var(--status-progress-text);">{{ analytics.by_status.in_progress }}</div>
+        <div class="kpi-sub">{{ analytics.open_high_priority }} open High/Urgent</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Resolved</div>
+        <div class="kpi-value" style="color: var(--status-done-text);">{{ analytics.by_status.done }}</div>
+        <div class="kpi-sub">Completed requests</div>
+      </div>
+    </section>
+
+    <section class="breakdown-grid" aria-label="Status and priority breakdown">
+      <div class="breakdown-card">
+        <div class="breakdown-title">Status Breakdown</div>
+        <div class="progress-stacked">
+          <div class="progress-seg" style="width: {{ analytics.percentages.todo }}%; background-color: var(--status-todo-dot);"></div>
+          <div class="progress-seg" style="width: {{ analytics.percentages.in_progress }}%; background-color: var(--status-progress-dot);"></div>
+          <div class="progress-seg" style="width: {{ analytics.percentages.done }}%; background-color: var(--status-done-dot);"></div>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-dot" style="background-color: var(--status-todo-dot);"></span>To do: {{ analytics.by_status.todo }}</span>
+          <span class="legend-item"><span class="legend-dot" style="background-color: var(--status-progress-dot);"></span>In progress: {{ analytics.by_status.in_progress }}</span>
+          <span class="legend-item"><span class="legend-dot" style="background-color: var(--status-done-dot);"></span>Done: {{ analytics.by_status.done }}</span>
+        </div>
+      </div>
+
+      <div class="breakdown-card">
+        <div class="breakdown-title">Priority Breakdown</div>
+        <div class="progress-stacked">
+          <div class="progress-seg" style="width: {{ analytics.percentages.urgent }}%; background-color: #ef4444;"></div>
+          <div class="progress-seg" style="width: {{ analytics.percentages.high }}%; background-color: #f97316;"></div>
+          <div class="progress-seg" style="width: {{ analytics.percentages.medium }}%; background-color: #0ea5e9;"></div>
+          <div class="progress-seg" style="width: {{ analytics.percentages.low }}%; background-color: #94a3b8;"></div>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-dot" style="background-color: #ef4444;"></span>Urgent: {{ analytics.by_priority.urgent }}</span>
+          <span class="legend-item"><span class="legend-dot" style="background-color: #f97316;"></span>High: {{ analytics.by_priority.high }}</span>
+          <span class="legend-item"><span class="legend-dot" style="background-color: #0ea5e9;"></span>Medium: {{ analytics.by_priority.medium }}</span>
+          <span class="legend-item"><span class="legend-dot" style="background-color: #94a3b8;"></span>Low: {{ analytics.by_priority.low }}</span>
+        </div>
+      </div>
+    </section>
+
+    <form method="get" action="{% url 'ticketsapp:index' %}" class="server-filter-form">
       <div class="search-box">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8" />
@@ -25,123 +83,102 @@
         </svg>
         <input
           type="search"
-          id="ticketSearchInput"
+          name="q"
+          value="{{ query }}"
           class="filter-input"
-          placeholder="Search tickets by title or assignee..."
+          placeholder="Search tickets by #ID, title, description, or assignee..."
           aria-label="Search tickets"
         />
       </div>
 
-      <div class="filter-pills" role="group" aria-label="Filter by status">
-        <button type="button" class="filter-pill active" data-status="all">All ({{ tickets|length }})</button>
-        <button type="button" class="filter-pill" data-status="To do">To do</button>
-        <button type="button" class="filter-pill" data-status="In progress">In progress</button>
-        <button type="button" class="filter-pill" data-status="Done">Done</button>
-      </div>
-    </div>
+      <select name="status" class="filter-select" aria-label="Filter by status">
+        <option value="all" {% if status_filter|lower == 'all' %}selected{% endif %}>All Statuses</option>
+        {% for choice in status_choices %}
+          <option value="{{ choice }}" {% if status_filter|lower == choice|lower %}selected{% endif %}>{{ choice }}</option>
+        {% endfor %}
+      </select>
 
-    <div class="table-card">
-      <div class="table-responsive-wrap">
-        <table class="tickets-table" id="ticketsTable">
-          <thead>
-            <tr>
-              <th>Ticket</th>
-              <th>Status</th>
-              <th>Assignee</th>
-              <th>Published</th>
-              <th>Last Updated</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for ticket in tickets %}
-              <tr
-                class="ticket-row"
-                data-status="{{ ticket.status }}"
-                data-search="{{ ticket.title|lower }} {{ ticket.assignee|default:'unassigned'|lower }} #{{ ticket.id }}"
-              >
-                <td>
-                  <span class="ticket-id-pill">#{{ ticket.id }}</span>
-                  <a href="{% url 'ticketsapp:ticketView' ticket.id %}" class="ticket-title-link">
-                    {{ ticket.title }}
-                  </a>
-                </td>
-                <td>
-                  {% if ticket.status == 'Done' or ticket.status == 'done' %}
-                    <span class="status-badge status-done"><span class="status-dot"></span>{{ ticket.status }}</span>
-                  {% elif ticket.status == 'In progress' or ticket.status == 'in_progress' %}
-                    <span class="status-badge status-progress"><span class="status-dot"></span>{{ ticket.status }}</span>
-                  {% else %}
-                    <span class="status-badge status-todo"><span class="status-dot"></span>{{ ticket.status }}</span>
-                  {% endif %}
-                </td>
-                <td>
-                  {% if ticket.assignee %}
-                    <span class="assignee-chip">
-                      <span class="avatar-circle avatar-sm">{{ ticket.assignee.username|slice:":1"|upper }}</span>
-                      <span>{{ ticket.assignee }}</span>
-                    </span>
-                  {% else %}
-                    <span class="unassigned-label">Unassigned</span>
-                  {% endif %}
-                </td>
-                <td class="text-muted">{{ ticket.publication_date|date:"M d, Y" }}</td>
-                <td class="text-muted">{{ ticket.update_date|date:"M d, Y, H:i" }}</td>
+      <select name="priority" class="filter-select" aria-label="Filter by priority">
+        <option value="all" {% if priority_filter|lower == 'all' %}selected{% endif %}>All Priorities</option>
+        {% for choice in priority_choices %}
+          <option value="{{ choice }}" {% if priority_filter|lower == choice|lower %}selected{% endif %}>{{ choice }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn-brand">Search</button>
+      {% if has_active_filters %}
+        <a href="{% url 'ticketsapp:index' %}" class="btn-ghost">Reset</a>
+      {% endif %}
+    </form>
+
+    {% if tickets %}
+      <div class="table-card">
+        <div class="table-responsive-wrap">
+          <table class="tickets-table" id="ticketsTable">
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Assignee</th>
+                <th>Published</th>
+                <th>Last Updated</th>
               </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {% for ticket in tickets %}
+                <tr class="ticket-row">
+                  <td>
+                    <span class="ticket-id-pill">#{{ ticket.id }}</span>
+                    <a href="{% url 'ticketsapp:ticketView' ticket.id %}" class="ticket-title-link">
+                      {{ ticket.title }}
+                    </a>
+                  </td>
+                  <td>
+                    {% if ticket.priority == 'Urgent' %}
+                      <span class="priority-badge priority-urgent">Urgent</span>
+                    {% elif ticket.priority == 'High' %}
+                      <span class="priority-badge priority-high">High</span>
+                    {% elif ticket.priority == 'Low' %}
+                      <span class="priority-badge priority-low">Low</span>
+                    {% else %}
+                      <span class="priority-badge priority-medium">{{ ticket.priority }}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if ticket.status == 'Done' or ticket.status == 'done' %}
+                      <span class="status-badge status-done"><span class="status-dot"></span>{{ ticket.status }}</span>
+                    {% elif ticket.status == 'In progress' or ticket.status == 'in_progress' %}
+                      <span class="status-badge status-progress"><span class="status-dot"></span>{{ ticket.status }}</span>
+                    {% else %}
+                      <span class="status-badge status-todo"><span class="status-dot"></span>{{ ticket.status }}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if ticket.assignee %}
+                      <span class="assignee-chip">
+                        <span class="avatar-circle avatar-sm">{{ ticket.assignee.username|slice:":1"|upper }}</span>
+                        <span>{{ ticket.assignee }}</span>
+                      </span>
+                    {% else %}
+                      <span class="unassigned-label">Unassigned</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-muted">{{ ticket.publication_date|date:"M d, Y" }}</td>
+                  <td class="text-muted">{{ ticket.update_date|date:"M d, Y, H:i" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
       </div>
-      <div id="noFilterMatches" class="empty-state" style="display: none;">
-        <p class="mb-1" style="font-weight: 600;">No matching tickets found</p>
-        <p class="text-muted mb-0" style="font-size: 0.9rem;">Try clearing your search query or switching the status filter.</p>
+    {% else %}
+      <div class="app-card empty-state">
+        <p class="mb-1" style="font-weight: 700;">No matching tickets found</p>
+        <p class="text-muted mb-3" style="font-size: 0.92rem;">No tickets matched your search or filter criteria.</p>
+        <a href="{% url 'ticketsapp:index' %}" class="btn-ghost">Clear Filters</a>
       </div>
-    </div>
-
-    <script>
-      (function () {
-        const searchInput = document.getElementById('ticketSearchInput');
-        const filterButtons = document.querySelectorAll('.filter-pill');
-        const rows = document.querySelectorAll('#ticketsTable .ticket-row');
-        const emptyNotice = document.getElementById('noFilterMatches');
-        let activeStatus = 'all';
-
-        function applyFilters() {
-          const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
-          let visibleCount = 0;
-
-          rows.forEach((row) => {
-            const rowStatus = row.getAttribute('data-status') || '';
-            const rowText = row.getAttribute('data-search') || '';
-            const matchesStatus = activeStatus === 'all' || rowStatus.toLowerCase() === activeStatus.toLowerCase();
-            const matchesQuery = !query || rowText.includes(query);
-
-            if (matchesStatus && matchesQuery) {
-              row.style.display = '';
-              visibleCount++;
-            } else {
-              row.style.display = 'none';
-            }
-          });
-
-          if (emptyNotice) {
-            emptyNotice.style.display = visibleCount === 0 ? 'block' : 'none';
-          }
-        }
-
-        if (searchInput) {
-          searchInput.addEventListener('input', applyFilters);
-        }
-
-        filterButtons.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            filterButtons.forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
-            activeStatus = btn.getAttribute('data-status');
-            applyFilters();
-          });
-        });
-      })();
-    </script>
+    {% endif %}
   {% else %}
     <div class="app-card empty-state">
       <div class="empty-state-icon">

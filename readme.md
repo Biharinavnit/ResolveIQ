@@ -21,8 +21,9 @@ A clean, modern Django support & issue-tracking portal with a Slate & Indigo UI,
 
 ### User Portal
 - **Authentication:** User registration (`/tickets/signup/`), login (`/login/`), and logout (`/logout/`).
-- **Ticket Submission:** Create support tickets with a clear title and detailed description.
-- **My Tickets Dashboard:** View all submitted tickets with semantic status badges (`To do`, `In progress`, `Done`), assignee info, live search (by title, assignee, or `#ID`), and status filter pills.
+- **Ticket Submission & Priority Management:** Create support tickets with a clear title, priority level (`Low`, `Medium`, `High`, `Urgent`), and description, or update priority from the ticket sidebar.
+- **Dashboard Analytics & Server-Side Search:** View KPI summary cards (Total, To Do, In Progress, Resolved, Resolution Rate, Open High/Urgent), visual status/priority breakdown bars, and server-side search/filters (`?q=`, `status`, `priority`).
+- **Custom REST API:** JSON endpoints for listing/creating tickets, updating priority, posting replies, and fetching analytics (`/tickets/api/...`).
 - **Threaded Replies:** View ticket details alongside a sidebar of metadata and exchange timestamped replies with staff.
 - **Account Management:** View profile details and update username, email, first name, last name, or password.
 
@@ -33,7 +34,7 @@ A clean, modern Django support & issue-tracking portal with a Slate & Indigo UI,
 
 ## Tech Stack
 
-- **Backend:** Python, Django `4.1.7`
+- **Backend:** Python, Django `4.2.30`, Gunicorn, WhiteNoise
 - **Database:** SQLite (`db.sqlite3` automatically used locally) / PostgreSQL (automatically used inside Docker)
 - **Frontend:** Django Templates, Bootstrap 4.3, custom Slate & Indigo CSS theme (`tickets/static/tickets/style.css`), `Inter` & `JetBrains Mono` typography
 - **Containerization:** Docker & Docker Compose (`docker/Dockerfile`, `docker/docker-compose.yml`)
@@ -123,9 +124,12 @@ ResolveIQ/
 │   │   ├── signup.html
 │   │   └── ticketView.html
 │   ├── admin.py
+│   ├── api.py
 │   ├── forms.py
 │   ├── models.py
+│   ├── queries.py
 │   ├── tests.py
+│   ├── tests/
 │   ├── urls.py
 │   └── views.py
 ├── ticketsite/
@@ -148,8 +152,12 @@ ResolveIQ/
 | `/login/` | User login |
 | `/logout/` | User logout |
 | `/tickets/signup/` | Create a new user account |
-| `/tickets/` | My Tickets dashboard (search & status filters) |
-| `/tickets/create/` | Submit a new support ticket |
-| `/tickets/<ticket_id>` | View ticket details & post replies |
+| `/tickets/` | My Tickets dashboard (analytics, server-side search & filters) |
+| `/tickets/create/` | Submit a new support ticket with priority |
+| `/tickets/<ticket_id>` | View ticket details, change priority & post replies |
 | `/tickets/account/` | Account details & profile updates |
+| `/tickets/api/tickets/` | REST API: list filtered tickets (`GET`) or create (`POST`) |
+| `/tickets/api/tickets/<ticket_id>/` | REST API: ticket detail (`GET`), update (`PATCH`), delete (`DELETE`) |
+| `/tickets/api/tickets/<ticket_id>/replies/` | REST API: post a ticket reply (`POST`) |
+| `/tickets/api/analytics/` | REST API: user ticket analytics summary (`GET`) |
 | `/admin/` | Django admin panel for staff/superusers |
