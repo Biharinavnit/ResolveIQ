@@ -1,112 +1,155 @@
-# Table of contents
-
-- [About the project - overview](#resolveiq)
-- [Installation and set up](#installation)
-- [Usage and features](#usage-and-features)
-
-    - [user site](#user-site)
-    - [admin site](#admin-site)
-
-- [User manual](#user-manual)
-- [Administrator manual](#administrator-manual)
-
 # ResolveIQ
 
-Practice project for a ticketing system using Django and database in postgres. Allows users to create an account, edit their account data, submit tickets and view their tickets and their current status.
+A clean, modern Django support & issue-tracking portal with a Slate & Indigo UI, live ticket filtering, threaded ticket conversations, account management, and staff administration.
 
-# Installation
+---
 
-This project uses Docker. By default the development server runs on
-- http://127.0.0.1:8000/
+## Table of Contents
 
-To run the app follow the commands listed below:
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Quick Start](#quick-start)
+  - [Option 1: Local Terminal (SQLite)](#option-1-local-terminal-sqlite)
+  - [Option 2: VS Code (`F5` Run & Debug)](#option-2-vs-code-f5-run--debug)
+  - [Option 3: Docker Compose (PostgreSQL)](#option-3-docker-compose-postgresql)
+- [Project Structure](#project-structure)
+- [Routes Overview](#routes-overview)
 
- ## Using Docker Compose
+---
 
+## Features
+
+### User Portal
+- **Authentication:** User registration (`/tickets/signup/`), login (`/login/`), and logout (`/logout/`).
+- **Ticket Submission:** Create support tickets with a clear title and detailed description.
+- **My Tickets Dashboard:** View all submitted tickets with semantic status badges (`To do`, `In progress`, `Done`), assignee info, live search (by title, assignee, or `#ID`), and status filter pills.
+- **Threaded Replies:** View ticket details alongside a sidebar of metadata and exchange timestamped replies with staff.
+- **Account Management:** View profile details and update username, email, first name, last name, or password.
+
+### Staff / Admin Portal
+- **Ticket Triage:** Staff and superusers can access `/admin/` to assign staff members to tickets, update ticket statuses, and view full reply histories.
+
+---
+
+## Tech Stack
+
+- **Backend:** Python, Django `4.1.7`
+- **Database:** SQLite (`db.sqlite3` automatically used locally) / PostgreSQL (automatically used inside Docker)
+- **Frontend:** Django Templates, Bootstrap 4.3, custom Slate & Indigo CSS theme (`tickets/static/tickets/style.css`), `Inter` & `JetBrains Mono` typography
+- **Containerization:** Docker & Docker Compose (`docker/Dockerfile`, `docker/docker-compose.yml`)
+
+---
+
+## Quick Start
+
+### Clone the Repository
 ```bash
-docker compose up -d
-docker compose exec web python manage.py makemigrations
-docker compose exec web python manage.py migrate
+git clone https://github.com/Biharinavnit/ResolveIQ.git
+cd ResolveIQ
 ```
 
-## Create superuser to login
-To create an admin account run:
+### Option 1: Local Terminal (SQLite)
+By default, `ticketsite/settings.py` automatically uses SQLite when running locally outside Docker.
+
+1. **Create and activate a virtual environment, then install dependencies:**
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+   *(If `psycopg2` fails to build on macOS when using SQLite locally, install `psycopg2-binary` or the core packages directly.)*
+
+2. **Apply database migrations and create an admin account:**
+   ```bash
+   python3 manage.py migrate
+   python3 manage.py createsuperuser
+   ```
+
+3. **Run the development server:**
+   ```bash
+   python3 manage.py runserver
+   ```
+   Open `http://127.0.0.1:8000/` in your browser (Admin panel at `http://127.0.0.1:8000/admin/`).
+
+---
+
+### Option 2: VS Code (`F5` Run & Debug)
+1. Open the `ResolveIQ` folder in VS Code.
+2. Select `.venv/bin/python3` as the Python interpreter.
+3. Open **Run and Debug** (`Cmd + Shift + D`), choose **`Django: Run ResolveIQ`**, and press **`F5`** (or run `.venv/bin/python3 manage.py runserver` in the VS Code integrated terminal).
+
+---
+
+### Option 3: Docker Compose (PostgreSQL)
+Make sure Docker Desktop is running, then from the repository root:
 
 ```bash
-docker compose exec -it web python manage.py createsuperuser
+docker compose -f docker/docker-compose.yml up -d
+docker compose -f docker/docker-compose.yml exec web python manage.py migrate
+docker compose -f docker/docker-compose.yml exec -it web python manage.py createsuperuser
 ```
-and follow the terminal instructions.
 
-## Take the server down
-To take the app down run:
+Open `http://127.0.0.1:8000/`.
 
+To stop the containers:
 ```bash
-docker compose down
+docker compose -f docker/docker-compose.yml down
 ```
 
-Note: docker compose is configured to use docker volume. This will persist between `docker up` and `docker down` commands. 
-
-In case the database needs to be deleted:
+To stop and remove the persisted PostgreSQL volume:
 ```bash
-docker compose down --volumes my_db_data
+docker compose -f docker/docker-compose.yml down -v
 ```
 
+---
 
-# Usage and features
+## Project Structure
 
-## User site
+```text
+ResolveIQ/
+├── docker/
+│   ├── Dockerfile
+│   └── docker-compose.yml
+├── tickets/
+│   ├── migrations/
+│   ├── static/tickets/style.css
+│   ├── templates/
+│   │   ├── edit_acc/
+│   │   ├── registration/
+│   │   ├── base.html
+│   │   ├── create_ticket.html
+│   │   ├── home.html
+│   │   ├── index.html
+│   │   ├── signup.html
+│   │   └── ticketView.html
+│   ├── admin.py
+│   ├── forms.py
+│   ├── models.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── ticketsite/
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── manage.py
+├── pytest.ini
+├── readme.md
+└── requirements.txt
+```
 
-- Users can submit support tickets providing a title and a description of the problem
+---
 
-- They can see an overview of all the tickets they have submited and their status including the information whenever a staff member has been assigned to their ticket
+## Routes Overview
 
-- Users can add comments to their tickets 
-
-
-## Admin site
-
-- Staff can assign themselves to tickets, change their statuses and resolve the issues
-
-- Staff can see the history of all created tickets including their updates, replies and changes made
-
-# User manual
-
-## Getting started
-
-To start using the app, you need to be logged in. Main page will greet new users with a prompt to create an account or log in.
-
-To create a new account you will need to provide a username, a valid email address and pick a password. It is later possible (but not required) to add first and last name via edit account option located in the account details tab.
-
-## Dashboard
-
-Logged in users on the header of the app should see main options such as:
-- Home: redirects to main page.
-- Create a ticket: moves to create ticket form.
-- View tickets: allows to see sumbitted tickets.
-- Account:  lets the user see the account details and edit them as well as log out.
-
-## Submitting a ticket
-
-To create a ticket simply go to `create a ticket` located on the dashboard and fill in the title as well as the description.
-
-## Tracking tickets
-
-Tickets can be tracked via the `My Tickets` tab visible on the dashboard. To see details as well as add more information, click any ticket title.
-
-## Details and replies with staff
-
-Viewing the details of a submitted ticket allows you to exchange replies with staff.
-
-# Administrator manual
-
-## Accessing the admin panel
-
-If the user has the staff status then after being logged in they will be able to visit
-
-- http://127.0.0.1:8000/admin
-
-and see a redirection to the panel in the Account dropdown on the dashboard.
-
-## Admin panel
-
-In the tickets category in the admin panel, staff will be able to see all tickets, their statuses and when they were last updated.
+| Route | Purpose |
+| --- | --- |
+| `/` | Home / landing portal |
+| `/login/` | User login |
+| `/logout/` | User logout |
+| `/tickets/signup/` | Create a new user account |
+| `/tickets/` | My Tickets dashboard (search & status filters) |
+| `/tickets/create/` | Submit a new support ticket |
+| `/tickets/<ticket_id>` | View ticket details & post replies |
+| `/tickets/account/` | Account details & profile updates |
+| `/admin/` | Django admin panel for staff/superusers |
