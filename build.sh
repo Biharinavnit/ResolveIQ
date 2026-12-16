@@ -23,3 +23,7 @@ obj.save()
 print('Superuser ready:', u)
 "
 fi
+
+if [ -n "$ELASTICSEARCH_URL" ]; then
+  python manage.py reindex_tickets || true
+fi

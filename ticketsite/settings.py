@@ -195,6 +195,9 @@ CORS_ALLOWED_ORIGINS = [
     ).split(',')
     if origin.strip()
 ]
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r'^https://.*\.onrender\.com$',
+]
 CORS_ALLOW_CREDENTIALS = True
 
 for dev_origin in ('http://localhost:4200', 'http://127.0.0.1:4200'):

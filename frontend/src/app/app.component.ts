@@ -8,6 +8,7 @@ import {
   TicketPriority,
 } from './models/ticket.model';
 import { TicketService } from './services/ticket.service';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -49,6 +50,7 @@ export class AppComponent implements OnInit {
   // Reply form
   replyMessage = '';
 
+  readonly portalUrl = environment.apiUrl || 'http://127.0.0.1:8000';
   readonly statusOptions = ['To do', 'In progress', 'Done'];
   readonly priorityOptions: TicketPriority[] = ['Low', 'Medium', 'High', 'Urgent'];
 

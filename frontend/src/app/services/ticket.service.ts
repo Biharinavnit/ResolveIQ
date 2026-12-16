@@ -10,10 +10,12 @@ import {
   TicketPriority,
   TicketReply,
 } from '../models/ticket.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class TicketService {
   private readonly http = inject(HttpClient);
+  private readonly apiBase = `${environment.apiUrl}/tickets/api`;
   private basicAuthHeader: string | null = null;
 
   setBasicAuth(username: string, password: string): void {
@@ -55,27 +57,27 @@ export class TicketService {
       params = params.set('priority', priority);
     }
 
-    return this.http.get<PaginatedTicketsResponse>('/tickets/api/tickets/', {
+    return this.http.get<PaginatedTicketsResponse>(`${this.apiBase}/tickets/`, {
       ...this.requestOptions(),
       params,
     });
   }
 
   getAnalytics(): Observable<TicketAnalytics> {
-    return this.http.get<TicketAnalytics>('/tickets/api/analytics/', this.requestOptions());
+    return this.http.get<TicketAnalytics>(`${this.apiBase}/analytics/`, this.requestOptions());
   }
 
   getTicketDetail(ticketId: number): Observable<Ticket> {
-    return this.http.get<Ticket>(`/tickets/api/tickets/${ticketId}/`, this.requestOptions());
+    return this.http.get<Ticket>(`${this.apiBase}/tickets/${ticketId}/`, this.requestOptions());
   }
 
   createTicket(payload: CreateTicketPayload): Observable<Ticket> {
-    return this.http.post<Ticket>('/tickets/api/tickets/', payload, this.requestOptions());
+    return this.http.post<Ticket>(`${this.apiBase}/tickets/`, payload, this.requestOptions());
   }
 
   updatePriority(ticketId: number, priority: TicketPriority): Observable<Ticket> {
     return this.http.patch<Ticket>(
-      `/tickets/api/tickets/${ticketId}/`,
+      `${this.apiBase}/tickets/${ticketId}/`,
       { priority },
       this.requestOptions()
     );
@@ -83,7 +85,7 @@ export class TicketService {
 
   addReply(ticketId: number, message: string): Observable<TicketReply> {
     return this.http.post<TicketReply>(
-      `/tickets/api/tickets/${ticketId}/replies/`,
+      `${this.apiBase}/tickets/${ticketId}/replies/`,
       { message },
       this.requestOptions()
     );
