@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Ticket &middot; ResolveIQ{% endblock %}
+
+{% block content %}
+  <div class="create-ticket-card">
+    <a href="{% url 'ticketsapp:index' %}" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+      </svg>
+      Back to My Tickets
+    </a>
+
+    <div class="app-card">
+      <div class="mb-4">
+        <h1 class="page-title" style="font-size: 1.55rem;">Create a New Ticket</h1>
+        <p class="page-subtitle">Describe the issue clearly so our team can resolve it quickly.</p>
+      </div>
+
+      <form method="post" class="styled-form">
+        {% csrf_token %}
+
+        <div class="form-field">
+          {{ form.title.label_tag }}
+          {{ form.title }}
+          {% if form.title.errors %}
+            {{ form.title.errors }}
+          {% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.ticket_content.id_for_label }}">Description</label>
+          {{ form.ticket_content }}
+          {% if form.ticket_content.errors %}
+            {{ form.ticket_content.errors }}
+          {% endif %}
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center" style="gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="submit" class="btn-brand">Submit Ticket</button>
+          <a href="{% url 'ticketsapp:index' %}" class="btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

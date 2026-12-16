@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Log in &middot; ResolveIQ{% endblock %}
+
+{% block content %}
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>Welcome back</h1>
+        <p>Log in to your ResolveIQ support account</p>
+      </div>
+
+      <form method="post" class="styled-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="error-message mb-3">
+            {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="form-field">
+          {{ form.username.label_tag }}
+          {{ form.username }}
+          {% if form.username.errors %}
+            {{ form.username.errors }}
+          {% endif %}
+        </div>
+
+        <div class="form-field">
+          {{ form.password.label_tag }}
+          {{ form.password }}
+          {% if form.password.errors %}
+            {{ form.password.errors }}
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn-brand w-100 mt-2">Log in</button>
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="{% url 'ticketsapp:signup' %}" style="font-weight: 600;">Sign up</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

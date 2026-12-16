@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Details &middot; ResolveIQ{% endblock %}
+
+{% block content %}
+  <div class="account-card">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Account Details</h1>
+        <p class="page-subtitle">Manage your profile information and security settings.</p>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="account-profile-banner">
+        <span class="avatar-circle avatar-lg">{{ user.username|slice:":1"|upper }}</span>
+        <div>
+          <div style="font-size: 1.15rem; font-weight: 700;">{{ user.get_full_name|default:user.username }}</div>
+          <div class="text-muted" style="font-size: 0.9rem;">@{{ user.username }} &middot; {{ user.email|default:"No email set" }}</div>
+        </div>
+      </div>
+
+      <div class="account-row">
+        <div>
+          <div class="account-row-label">Username</div>
+          <div class="account-row-value">{{ user.username }}</div>
+        </div>
+        <a href="{% url 'ticketsapp:username_update' %}" class="btn-ghost" style="padding: 0.42rem 0.9rem; font-size: 0.85rem;">Update</a>
+      </div>
+
+      <div class="account-row">
+        <div>
+          <div class="account-row-label">Email</div>
+          <div class="account-row-value">{{ user.email|default:"Not set" }}</div>
+        </div>
+        <a href="{% url 'ticketsapp:email_update' %}" class="btn-ghost" style="padding: 0.42rem 0.9rem; font-size: 0.85rem;">Update</a>
+      </div>
+
+      <div class="account-row">
+        <div>
+          <div class="account-row-label">First Name</div>
+          <div class="account-row-value">{{ user.first_name|default:"Not set" }}</div>
+        </div>
+        <a href="{% url 'ticketsapp:first_name_update' %}" class="btn-ghost" style="padding: 0.42rem 0.9rem; font-size: 0.85rem;">Update</a>
+      </div>
+
+      <div class="account-row">
+        <div>
+          <div class="account-row-label">Last Name</div>
+          <div class="account-row-value">{{ user.last_name|default:"Not set" }}</div>
+        </div>
+        <a href="{% url 'ticketsapp:last_name_update' %}" class="btn-ghost" style="padding: 0.42rem 0.9rem; font-size: 0.85rem;">Update</a>
+      </div>
+
+      <div class="mt-4 pt-3" style="border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <div style="font-weight: 600; font-size: 0.95rem;">Password &amp; Security</div>
+          <div class="text-muted" style="font-size: 0.85rem;">Keep your account secure with a strong password.</div>
+        </div>
+        <a href="{% url 'ticketsapp:password_update' %}" class="btn-brand">Update Password</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

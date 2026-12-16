@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}My Tickets &middot; ResolveIQ{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">My Tickets</h1>
+      <p class="page-subtitle">Track status, assignees, and updates across your submitted requests.</p>
+    </div>
+    <a href="{% url 'ticketsapp:create_ticket' %}" class="btn-brand">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      New Ticket
+    </a>
+  </div>
+
+  {% if tickets %}
+    <div class="toolbar-row">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          type="search"
+          id="ticketSearchInput"
+          class="filter-input"
+          placeholder="Search tickets by title or assignee..."
+          aria-label="Search tickets"
+        />
+      </div>
+
+      <div class="filter-pills" role="group" aria-label="Filter by status">
+        <button type="button" class="filter-pill active" data-status="all">All ({{ tickets|length }})</button>
+        <button type="button" class="filter-pill" data-status="To do">To do</button>
+        <button type="button" class="filter-pill" data-status="In progress">In progress</button>
+        <button type="button" class="filter-pill" data-status="Done">Done</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-responsive-wrap">
+        <table class="tickets-table" id="ticketsTable">
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Status</th>
+              <th>Assignee</th>
+              <th>Published</th>
+              <th>Last Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ticket in tickets %}
+              <tr
+                class="ticket-row"
+                data-status="{{ ticket.status }}"
+                data-search="{{ ticket.title|lower }} {{ ticket.assignee|default:'unassigned'|lower }} #{{ ticket.id }}"
+              >
+                <td>
+                  <span class="ticket-id-pill">#{{ ticket.id }}</span>
+                  <a href="{% url 'ticketsapp:ticketView' ticket.id %}" class="ticket-title-link">
+                    {{ ticket.title }}
+                  </a>
+                </td>
+                <td>
+                  {% if ticket.status == 'Done' or ticket.status == 'done' %}
+                    <span class="status-badge status-done"><span class="status-dot"></span>{{ ticket.status }}</span>
+                  {% elif ticket.status == 'In progress' or ticket.status == 'in_progress' %}
+                    <span class="status-badge status-progress"><span class="status-dot"></span>{{ ticket.status }}</span>
+                  {% else %}
+                    <span class="status-badge status-todo"><span class="status-dot"></span>{{ ticket.status }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if ticket.assignee %}
+                    <span class="assignee-chip">
+                      <span class="avatar-circle avatar-sm">{{ ticket.assignee.username|slice:":1"|upper }}</span>
+                      <span>{{ ticket.assignee }}</span>
+                    </span>
+                  {% else %}
+                    <span class="unassigned-label">Unassigned</span>
+                  {% endif %}
+                </td>
+                <td class="text-muted">{{ ticket.publication_date|date:"M d, Y" }}</td>
+                <td class="text-muted">{{ ticket.update_date|date:"M d, Y, H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div id="noFilterMatches" class="empty-state" style="display: none;">
+        <p class="mb-1" style="font-weight: 600;">No matching tickets found</p>
+        <p class="text-muted mb-0" style="font-size: 0.9rem;">Try clearing your search query or switching the status filter.</p>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const searchInput = document.getElementById('ticketSearchInput');
+        const filterButtons = document.querySelectorAll('.filter-pill');
+        const rows = document.querySelectorAll('#ticketsTable .ticket-row');
+        const emptyNotice = document.getElementById('noFilterMatches');
+        let activeStatus = 'all';
+
+        function applyFilters() {
+          const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+          let visibleCount = 0;
+
+          rows.forEach((row) => {
+            const rowStatus = row.getAttribute('data-status') || '';
+            const rowText = row.getAttribute('data-search') || '';
+            const matchesStatus = activeStatus === 'all' || rowStatus.toLowerCase() === activeStatus.toLowerCase();
+            const matchesQuery = !query || rowText.includes(query);
+
+            if (matchesStatus && matchesQuery) {
+              row.style.display = '';
+              visibleCount++;
+            } else {
+              row.style.display = 'none';
+            }
+          });
+
+          if (emptyNotice) {
+            emptyNotice.style.display = visibleCount === 0 ? 'block' : 'none';
+          }
+        }
+
+        if (searchInput) {
+          searchInput.addEventListener('input', applyFilters);
+        }
+
+        filterButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            filterButtons.forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeStatus = btn.getAttribute('data-status');
+            applyFilters();
+          });
+        });
+      })();
+    </script>
+  {% else %}
+    <div class="app-card empty-state">
+      <div class="empty-state-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+          <path d="M12 9v6M9 12h6" />
+        </svg>
+      </div>
+      <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.4rem;">No tickets submitted yet</h2>
+      <p class="text-muted" style="max-width: 420px; margin: 0 auto 1.35rem;">
+        Have an issue or question? Create your first support ticket and track its progress right here.
+      </p>
+      <a href="{% url 'ticketsapp:create_ticket' %}" class="btn-brand">Create Your First Ticket</a>
+    </div>
+  {% endif %}
+{% endblock %}

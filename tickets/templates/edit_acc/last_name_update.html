@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Update Last Name &middot; ResolveIQ{% endblock %}
+
+{% block content %}
+  <div class="update-card">
+    <a href="{% url 'ticketsapp:account_details' %}" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+      </svg>
+      Back to Account Details
+    </a>
+
+    <div class="app-card">
+      <h1 class="page-title" style="font-size: 1.4rem; margin-bottom: 1rem;">Update Last Name</h1>
+
+      <div class="current-value-box">
+        <span class="text-muted">Current last name:</span>
+        <strong>{{ user.last_name|default:"Not set" }}</strong>
+      </div>
+
+      <form method="post" class="styled-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="d-flex flex-wrap mt-3" style="gap: 0.75rem;">
+          <button type="submit" class="btn-brand">Save Changes</button>
+          <a href="{% url 'ticketsapp:account_details' %}" class="btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

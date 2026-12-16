@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account &middot; ResolveIQ{% endblock %}
+
+{% block content %}
+  <div class="auth-wrapper">
+    <div class="auth-card" style="max-width: 480px;">
+      <div class="auth-header">
+        <h1>Create an Account</h1>
+        <p>Join ResolveIQ to submit and track your support requests</p>
+      </div>
+
+      <form method="post" class="styled-form">
+        {% csrf_token %}
+
+        {% if form.errors %}
+          <div class="error-message mb-3">Please correct the highlighted errors below.</div>
+        {% endif %}
+
+        <div class="form-field">
+          {{ form.username.label_tag }}
+          {{ form.username }}
+          {% for error in form.username.errors %}
+            <p class="error-message">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <div class="form-field">
+          {{ form.email.label_tag }}
+          {{ form.email }}
+          {% for error in form.email.errors %}
+            <p class="error-message">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <div class="form-field">
+          {{ form.password1.label_tag }}
+          {{ form.password1 }}
+          {% for error in form.password1.errors %}
+            <p class="error-message">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <div class="form-field">
+          {{ form.password2.label_tag }}
+          {{ form.password2 }}
+          {% for error in form.password2.errors %}
+            <p class="error-message">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn-brand w-100 mt-2">Create Account</button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="{% url 'login' %}" style="font-weight: 600;">Log in</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
