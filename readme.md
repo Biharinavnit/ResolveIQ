@@ -23,7 +23,9 @@ A clean, modern Django support & issue-tracking portal with a Slate & Indigo UI,
 - **Authentication:** User registration (`/tickets/signup/`), login (`/login/`), and logout (`/logout/`).
 - **Ticket Submission & Priority Management:** Create support tickets with a clear title, priority level (`Low`, `Medium`, `High`, `Urgent`), and description, or update priority from the ticket sidebar.
 - **Dashboard Analytics & Server-Side Search:** View KPI summary cards (Total, To Do, In Progress, Resolved, Resolution Rate, Open High/Urgent), visual status/priority breakdown bars, and server-side search/filters (`?q=`, `status`, `priority`).
-- **Custom REST API:** JSON endpoints for listing/creating tickets, updating priority, posting replies, and fetching analytics (`/tickets/api/...`).
+- **Custom REST API (DRF):** Django REST Framework endpoints (`IsAuthenticated`, `IsTicketCreatorOrStaff` object permissions, `PageNumberPagination` with 10 items/page) for listing/creating tickets, updating priority/status, posting replies, and fetching analytics (`/tickets/api/...`).
+- **Full-Text Search (Elasticsearch + ORM Fallback):** Searches ticket title, description, and replies using Elasticsearch when `ELASTICSEARCH_URL` is configured (Docker Compose), automatically falling back to Django ORM search otherwise.
+- **Angular + TypeScript UI (`frontend/`):** Standalone Angular 19 + TypeScript ticket list, analytics, pagination, and search console consuming the DRF API.
 - **Threaded Replies:** View ticket details alongside a sidebar of metadata and exchange timestamped replies with staff.
 - **Account Management:** View profile details and update username, email, first name, last name, or password.
 
@@ -34,9 +36,10 @@ A clean, modern Django support & issue-tracking portal with a Slate & Indigo UI,
 
 ## Tech Stack
 
-- **Backend:** Python, Django `4.2.30`, Gunicorn, WhiteNoise
-- **Database:** SQLite (`db.sqlite3` automatically used locally) / PostgreSQL (automatically used inside Docker)
-- **Frontend:** Django Templates, Bootstrap 4.3, custom Slate & Indigo CSS theme (`tickets/static/tickets/style.css`), `Inter` & `JetBrains Mono` typography
+- **Backend:** Python, Django `4.2.30`, Django REST Framework `3.16.1`, Gunicorn, WhiteNoise
+- **Frontend:** Django Templates + Bootstrap 4.3 (`tickets/templates/`), Angular 19 + TypeScript (`frontend/`)
+- **Search:** Elasticsearch `8.17.1` (Docker Compose) with Django ORM fallback
+- **Database:** SQLite (`db.sqlite3` locally) / PostgreSQL (Docker Compose & Render `DATABASE_URL`)
 - **Containerization:** Docker & Docker Compose (`docker/Dockerfile`, `docker/docker-compose.yml`)
 
 ---
@@ -81,16 +84,28 @@ By default, `ticketsite/settings.py` automatically uses SQLite when running loca
 
 ---
 
-### Option 3: Docker Compose (PostgreSQL)
+### Option 3: Docker Compose (PostgreSQL + Elasticsearch)
 Make sure Docker Desktop is running, then from the repository root:
 
 ```bash
 docker compose -f docker/docker-compose.yml up -d
 docker compose -f docker/docker-compose.yml exec web python manage.py migrate
+docker compose -f docker/docker-compose.yml exec web python manage.py reindex_tickets
 docker compose -f docker/docker-compose.yml exec -it web python manage.py createsuperuser
 ```
 
 Open `http://127.0.0.1:8000/`.
+
+### Option 4: Angular + TypeScript Frontend (`frontend/`)
+With the Django backend running on `http://127.0.0.1:8000/`:
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+Open `http://localhost:4200/` (requests to `/tickets/api/*` are proxied to Django via `frontend/proxy.conf.json`).
 
 To stop the containers:
 ```bash

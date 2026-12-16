@@ -18,9 +18,9 @@ urlpatterns = [
     path('account/first_name/update/', views.first_name_update_view, name='first_name_update'),
     path('account/last_name/update/', views.last_name_update_view, name='last_name_update'),
 
-    # REST API endpoints
-    path('api/tickets/', api.tickets_collection_api, name='api_tickets'),
-    path('api/tickets/<int:ticket_id>/', api.ticket_detail_api, name='api_ticket_detail'),
-    path('api/tickets/<int:ticket_id>/replies/', api.ticket_replies_api, name='api_ticket_replies'),
-    path('api/analytics/', api.analytics_api, name='api_analytics'),
+    # DRF REST API endpoints
+    path('api/tickets/', api.TicketListCreateAPIView.as_view(), name='api_tickets'),
+    path('api/tickets/<int:ticket_id>/', api.TicketRetrieveUpdateDestroyAPIView.as_view(), name='api_ticket_detail'),
+    path('api/tickets/<int:ticket_id>/replies/', api.TicketReplyCreateAPIView.as_view(), name='api_ticket_replies'),
+    path('api/analytics/', api.TicketAnalyticsAPIView.as_view(), name='api_analytics'),
 ]

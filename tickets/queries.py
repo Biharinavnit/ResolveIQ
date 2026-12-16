@@ -1,28 +1,38 @@
 from django.db.models import Count, Q
+
 from .models import Ticket, TicketPriority, TicketStatus
+from .search import search_ticket_ids
 
 
 def get_user_tickets(user):
-    """Return tickets created by the given user with related user fields."""
-    return Ticket.objects.filter(created_by=user).select_related('assignee', 'created_by')
+    """Return tickets accessible to the given user (all for staff, own for regular users)."""
+    base_qs = Ticket.objects.select_related('assignee', 'created_by')
+    if user.is_staff:
+        return base_qs
+    return base_qs.filter(created_by=user)
 
 
-def filter_tickets(queryset, query='', status='', priority=''):
-    """Apply server-side search and status/priority filters to a Ticket queryset."""
+def filter_tickets(queryset, query='', status='', priority='', user=None):
+    """Apply Elasticsearch (when available) or Django ORM search + status/priority filters."""
     query = (query or '').strip()
     status = (status or '').strip()
     priority = (priority or '').strip()
 
     if query:
-        q_filter = (
-            Q(title__icontains=query)
-            | Q(ticket_content__icontains=query)
-            | Q(assignee__username__icontains=query)
-        )
-        numeric_part = query.lstrip('#')
-        if numeric_part.isdigit():
-            q_filter |= Q(id=int(numeric_part))
-        queryset = queryset.filter(q_filter)
+        es_ids = search_ticket_ids(query, user=user)
+        if es_ids is not None:
+            queryset = queryset.filter(id__in=es_ids)
+        else:
+            q_filter = (
+                Q(title__icontains=query)
+                | Q(ticket_content__icontains=query)
+                | Q(replies__message__icontains=query)
+                | Q(assignee__username__icontains=query)
+            )
+            numeric_part = query.lstrip('#')
+            if numeric_part.isdigit():
+                q_filter |= Q(id=int(numeric_part))
+            queryset = queryset.filter(q_filter).distinct()
 
     if status and status.lower() != 'all':
         queryset = queryset.filter(status__iexact=status)

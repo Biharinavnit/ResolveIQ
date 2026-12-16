@@ -1,25 +1,47 @@
-version: '3'
+version: '3.8'
 
 services:
   db:
-    image: postgres
+    image: postgres:15
     environment:
       - POSTGRES_USER=my_db_user
       - POSTGRES_PASSWORD=my_db_password
       - POSTGRES_DB=my_db_name
     volumes:
       - my_db_data:/var/lib/postgresql/data
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.1
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+
   web:
     build:
       context: ..
       dockerfile: docker/Dockerfile
     command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      - DB_ENGINE=postgres
+      - POSTGRES_DB=my_db_name
+      - POSTGRES_USER=my_db_user
+      - POSTGRES_PASSWORD=my_db_password
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
     volumes:
       - ..:/ticketsite
     ports:
       - "8000:8000"
     depends_on:
       - db
+      - elasticsearch
 
 volumes:
   my_db_data:
+  es_data:

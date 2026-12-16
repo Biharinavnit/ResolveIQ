@@ -1,3 +1,4 @@
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseRedirect
 from django.urls import reverse
@@ -38,6 +39,7 @@ def index(request):
         query=query,
         status=status_filter,
         priority=priority_filter,
+        user=request.user,
     )
 
     context = {
@@ -58,6 +60,9 @@ def index(request):
 @login_required
 def ticketView(request, ticket_id):
     ticket = get_object_or_404(Ticket, id=ticket_id)
+    if ticket.created_by_id != request.user.id and not request.user.is_staff:
+        raise PermissionDenied("You do not have permission to access this ticket.")
+
     replies = ticket.get_replies()
 
     if request.method == 'POST':
