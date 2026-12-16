@@ -1,9 +1,12 @@
-certifi 
-click 
-Django==4.1.7
-psycopg2 
-python-dotenv 
+certifi
+click
+dj-database-url==3.0.1
+Django==4.2.30
+gunicorn
+psycopg2-binary
+python-dotenv
 pytest
 pytest-django
 pytest-benchmark
 requests
+whitenoise
